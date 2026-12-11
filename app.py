@@ -7,12 +7,12 @@ st.set_page_config(page_title="Marma Lexicon", layout="centered")
 st.title("Marma Lexicon & Audio Archive")
 
 df = pd.read_csv("marma.csv").fillna("")
-query = st.text_input("Search Romanized Marma, Marma script, or English").strip().lower()
+query = st.text_input("Search Romanized Marma or English").strip().lower()
 min_score = st.slider("Fuzzy match strictness", 40, 100, 65)
 
 def match_score(row, q):
-    variants = [v.strip().lower() for v in str(row["romanized"]).split("|") if v.strip()]
-    targets = variants + [str(row["marma_script"]).lower(), str(row["english"]).lower()]
+    variants = [v.strip().lower() for v in str(row["English_romanisation"]).split("|") if v.strip()]
+    targets = variants + [str(row["English_meaning"]).lower()]
     best = 0
     for text in targets:
         if not text:
@@ -32,13 +32,13 @@ else:
 st.caption(f"Showing {len(results)} of {len(df)} entries")
 
 for _, row in results.iterrows():
-    st.subheader(f"{row['marma_script'] or '—'}  ·  {row['english']}")
-    st.write(f"**Romanized:** {row['romanized'].replace('|', ', ')}")
+    st.subheader(row["English_meaning"] or "—")
+    st.write(f"**Romanized:** {row['English_romanisation'].replace('|', ', ')}")
     if row["notes"]:
         st.write(row["notes"])
     if "score" in row:
         st.caption(f"Match score: {int(row['score'])}")
-    audio_path = str(row["audio_file"]).strip()
+    audio_path = str(row["audio_marma"]).strip()
     if audio_path and os.path.exists(audio_path):
         st.audio(audio_path)
     st.divider()
